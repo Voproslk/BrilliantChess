@@ -310,7 +310,7 @@ html,body{
 <body>
 <div class="bg-aurora"></div>
 <div id="snowLayer"></div>
-<div style="font-size:12px;color:var(--muted)">Загрузка арены...</div></div>
+
 <div id="editCutscene">
   <div style="font-size:24px;font-weight:900;color:var(--gold)">⚡ ФИНАЛЬНЫЙ УДАР</div>
   <div class="cut-stage"><div class="cut-piece" id="cutAttacker"></div><div class="cut-piece" id="cutKing"></div></div>
@@ -1025,22 +1025,22 @@ async function logoutAcc(){
 }
 function renderAuthUI(mode='login'){
   const body=document.getElementById('modalBody'),bg=document.getElementById('modalBg');
-  if(!sb){body.innerHTML=`<h3 style="margin:0 0 8px">Локальный режим</h3><button class="btn sm gold" style="width:100%" onclick="onboardingStep=null;closeModal()">Продолжить</button>`;bg.classList.add('open');return;}
+  if(!sb){body.innerHTML=`<h3 style="margin:0 0 8px">Локальный режим</h3><button class="btn sm gold" style="width:100%" onclick="onboardingStep=null;document.getElementById('modalBg').classList.remove('open')">Продолжить</button>`;bg.classList.add('open');return;}
   if(mode==='manage'&&state.loggedIn&&cloudUserId){
-    body.innerHTML=`<h3 style="margin:0 0 6px">☁️ Аккаунт Supabase</h3><div class="acc-box" style="margin-bottom:10px;font-size:12.5px"><div>Ник: <b>${state.name}</b></div><div>Email: <b>${state.email}</b></div><div>ID: <b>${state.friendCode}</b></div></div><input id="chNewPwd" class="field-inp" type="password" placeholder="Новый пароль"><button class="btn sm gold" style="width:100%;margin-bottom:8px" id="chPwdBtn">Обновить пароль</button><div class="hud-row"><button class="btn sm" style="flex:1" onclick="syncCloudProfile().then(()=>toast('Сохранено'))">Облако</button><button class="btn sm" style="flex:1" onclick="logoutAcc()">Выйти</button></div><button class="btn sm" style="width:100%;margin-top:8px" onclick="onboardingStep=null;closeModal()">Закрыть</button>`;
+    body.innerHTML=`<h3 style="margin:0 0 6px">☁️ Аккаунт Supabase</h3><div class="acc-box" style="margin-bottom:10px;font-size:12.5px"><div>Ник: <b>${state.name}</b></div><div>Email: <b>${state.email}</b></div><div>ID: <b>${state.friendCode}</b></div></div><input id="chNewPwd" class="field-inp" type="password" placeholder="Новый пароль"><button class="btn sm gold" style="width:100%;margin-bottom:8px" id="chPwdBtn">Обновить пароль</button><div class="hud-row"><button class="btn sm" style="flex:1" onclick="syncCloudProfile().then(()=>toast('Сохранено'))">Облако</button><button class="btn sm" style="flex:1" onclick="logoutAcc()">Выйти</button></div><button class="btn sm" style="width:100%;margin-top:8px" onclick="onboardingStep=null;document.getElementById('modalBg').classList.remove('open')">Закрыть</button>`;
     bg.classList.add('open');
     document.getElementById('chPwdBtn').onclick=async()=>{const r=await cloudChangePassword(document.getElementById('chNewPwd').value);if(!r.ok)return toast(r.error);toast('Пароль обновлён');};
     return;
   }
   const isLogin=mode==='login';
-  body.innerHTML=`<h3 style="margin:0 0 6px">${isLogin?'Вход в Supabase':'Регистрация в Supabase'}</h3>${!isLogin?`<input id="authNick" class="field-inp" placeholder="Никнейм" value="${state.name!=='Игрок'?state.name:''}">`:''}<input id="authEmail" class="field-inp" type="email" placeholder="email@example.com" value="${state.email||''}"><input id="authPass" class="field-inp" type="password" placeholder="Пароль"><button class="btn" style="width:100%;margin-bottom:8px" id="authSubmit">${isLogin?'Войти':'Создать'}</button><button class="btn sm" style="width:100%;margin-bottom:6px" id="authSwitch">${isLogin?'Регистрация':'Вход'}</button><button class="btn sm gold" style="width:100%" onclick="onboardingStep=null;closeModal()">Играть офлайн</button>`;
+  body.innerHTML=`<h3 style="margin:0 0 6px">${isLogin?'Вход в Supabase':'Регистрация в Supabase'}</h3>${!isLogin?`<input id="authNick" class="field-inp" placeholder="Никнейм" value="${state.name!=='Игрок'?state.name:''}">`:''}<input id="authEmail" class="field-inp" type="email" placeholder="email@example.com" value="${state.email||''}"><input id="authPass" class="field-inp" type="password" placeholder="Пароль"><button class="btn" style="width:100%;margin-bottom:8px" id="authSubmit">${isLogin?'Войти':'Создать'}</button><button class="btn sm" style="width:100%;margin-bottom:6px" id="authSwitch">${isLogin?'Регистрация':'Вход'}</button><button class="btn sm gold" style="width:100%" onclick="onboardingStep=null;document.getElementById('modalBg').classList.remove('open')">Играть офлайн</button>`;
   bg.classList.add('open');
   document.getElementById('authSwitch').onclick=()=>renderAuthUI(isLogin?'register':'login');
   document.getElementById('authSubmit').onclick=async()=>{
     const btn=document.getElementById('authSubmit');btn.disabled=true;
     const res=isLogin?await cloudLogin(document.getElementById('authEmail').value,document.getElementById('authPass').value):await cloudRegister(document.getElementById('authNick')?.value,document.getElementById('authEmail').value,document.getElementById('authPass').value);
     btn.disabled=false;if(!res.ok)return toast(res.error);
-    onboardingStep=null;closeModal();checkInviteUrl();
+    onboardingStep=null;document.getElementById('modalBg').classList.remove('open');checkInviteUrl();
   };
 }
 function renderAuthModal(){return renderAuthUI(state.loggedIn&&cloudUserId?'manage':'login');}
@@ -1542,34 +1542,38 @@ function openModal(type){
   else b.innerHTML=`<h3>👤 Профиль</h3><p>Ник: <b>${state.name}</b> · ID: <b>${state.friendCode}</b></p><p>Побед: <b>${state.wins}</b> · Очки: <b>${points()}</b></p><div class="hud-row"><button class="btn sm" style="flex:1" onclick="renderAuthModal()">Аккаунт Supabase</button><button class="btn sm gold" style="flex:1" onclick="closeModal()">Закрыть</button></div>`;
   document.getElementById('modalBg').classList.add('open');
 }
-function closeModal(){if(!onboardingStep)document.getElementById('modalBg').classList.remove('open');}
+function closeModal(){onboardingStep=null;document.getElementById('modalBg').classList.remove('open');}
 function toggleMusic(){musicOn=!musicOn;document.getElementById('musicBtn').textContent=musicOn?'🎵':'🔇';if(musicOn){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume?.();playMusic();}else clearInterval(musicTimer);}
 function playMusic(){clearInterval(musicTimer);if(!musicOn)return;const notes=[261,329,392,523];let i=0;musicTimer=setInterval(()=>{if(!audioCtx||audioCtx.state!=='running')return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(state.volume*.04,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.26);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.25);},560);}
 setInterval(()=>{if(timerSec>0)timerSec--;document.getElementById('timerBadge').textContent=fmtClock(timerSec);},1000);
 
 async function startApp(){
-  if(sp)sp.classList.add('hide');};
   try{
     initSnow();
     bindAdminTrigger();
     renderHud();
     renderShopTab();
     renderGamesTab();
+    renderBots();
     if(sb && sb.auth){
       const res=await Promise.race([
         sb.auth.getSession(),
         new Promise(r=>setTimeout(()=>r({data:{session:null}}),1200))
       ]);
       const session=res?.data?.session;
-      if(session?.user)await loadOrCreateCloudProfile(session.user);
-      else{onboardingStep='auth';renderAuthUI('login');}
+      if(session?.user){
+        await loadOrCreateCloudProfile(session.user);
+      }else{
+        onboardingStep='auth';
+        renderAuthUI('login');
+      }
+    }else{
+      onboardingStep='auth';
+      renderAuthUI('login');
     }
     checkInviteUrl();
   }catch(err){
     console.error('startApp error:',err);
-  }finally{
-    
-    
   }
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',startApp,{once:true});}else{startApp();}
